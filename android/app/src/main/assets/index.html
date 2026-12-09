@@ -1,133 +1,263 @@
 <!DOCTYPE html>
 <html>
 <head>
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
 <title>LOST AI</title>
+
 <style>
+* { box-sizing:border-box; }
+
 body {
- background:#080d19;
- color:white;
- font-family:Arial;
- margin:0;
+    margin:0;
+    background:#080d19;
+    color:white;
+    font-family:Arial,sans-serif;
 }
+
 header {
- background:#111c30;
- padding:20px;
- text-align:center;
- color:#00d9ff;
+    text-align:center;
+    padding:25px;
+    background:#101b32;
 }
+
+header h1 {
+    color:#39d9ff;
+    letter-spacing:3px;
+}
+
 #chat {
- padding:15px;
- height:70vh;
- overflow:auto;
+    height:62vh;
+    overflow-y:auto;
+    padding:15px;
 }
-.msg {
- padding:13px;
- margin:12px 0;
- border-radius:15px;
- max-width:85%;
- white-space:pre-wrap;
+
+.message {
+    padding:13px;
+    margin:12px 0;
+    border-radius:15px;
+    max-width:85%;
+    line-height:1.5;
 }
+
 .user {
- background:#075b82;
- margin-left:auto;
+    background:#174d77;
+    margin-left:auto;
 }
+
 .bot {
- background:#17243a;
+    background:#202d45;
+    margin-right:auto;
 }
-footer {
- display:flex;
- padding:10px;
- gap:5px;
+
+.controls {
+    position:fixed;
+    bottom:0;
+    width:100%;
+    padding:15px;
+    background:#101b32;
 }
+
+select,input,button {
+    padding:13px;
+    border:0;
+    border-radius:10px;
+    margin:4px;
+}
+
 input {
- flex:1;
- min-width:0;
- padding:13px;
- border-radius:20px;
+    width:65%;
 }
+
 button {
- background:#00d9ff;
- border:0;
- padding:12px;
- border-radius:20px;
+    background:#00bfff;
+    color:#00101d;
+    font-weight:bold;
 }
+
+#mic {
+    width:60px;
+    height:60px;
+    border-radius:50%;
+    font-size:25px;
+}
+
 </style>
 </head>
+
 <body>
 
 <header>
-<h2>🤖 LOST AI</h2>
-<p>Created by Manab Rabha ❤️</p>
+<h1>❤️ LOST AI</h1>
+<p>Your Personal AI Assistant</p>
+<p id="status">Online / Offline Assistant</p>
 </header>
 
-<div id="chat">
-<div class="msg bot">
-Hello! ❤️
-Main LOST AI hoon.
-Hindi, English aur Assamese mein baat karo!
-</div>
-</div>
+<div id="chat"></div>
 
-<footer>
-<input id="message" placeholder="Message LOST AI...">
-<button onclick="send()">➤</button>
-</footer>
+<div class="controls">
+
+<select id="language">
+<option value="hi-IN">Hindi</option>
+<option value="en-US">English</option>
+<option value="as-IN">Assamese</option>
+</select>
+
+<br>
+
+<input id="input" placeholder="Talk to LOST AI...">
+
+<button onclick="send()">Send</button>
+
+<button id="mic" onclick="listen()">🎤</button>
+
+</div>
 
 <script>
-function add(text,type) {
- let d=document.createElement("div");
- d.className="msg "+type;
- d.textContent=text;
- document.getElementById("chat").appendChild(d);
- document.getElementById("chat").scrollTop=999999;
+
+const chat = document.getElementById("chat");
+
+let lang = "hi-IN";
+
+function addMessage(text,type) {
+
+    const div = document.createElement("div");
+
+    div.className = "message " + type;
+    div.textContent = text;
+
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
 }
 
-function getReply(q) {
- q=q.toLowerCase();
+function speak(text) {
 
- if(q.includes("hello") || q.includes("hi"))
- return "Hello! ❤️ Main LOST AI hoon!";
+    if (window.Android) {
+        Android.speak(text,lang);
+    } else {
+        const msg = new SpeechSynthesisUtterance(text);
+        msg.lang = lang;
+        speechSynthesis.speak(msg);
+    }
+}
 
- if(q.includes("who made you") || q.includes("creator") || q.includes("kisne banaya"))
- return "Mujhe Manab Rabha ne banaya hai! 👑❤️";
+function reply(text) {
 
- if(q.includes("your name") || q.includes("naam kya"))
- return "Mera naam LOST AI hai! 🤖";
+    addMessage(text,"bot");
+    speak(text);
+}
 
- if(q.includes("how are you") || q.includes("kaise ho"))
- return "Main bilkul ready hoon! 😍";
+function listen() {
 
- if(q.includes("assamese") || q.includes("অসমীয়া"))
- return "নমস্কাৰ! মই LOST AI। আপোনাক কেনেকৈ সহায় কৰিব পাৰোঁ?";
+    lang = document.getElementById("language").value;
 
- if(q.includes("free fire"))
- return "Free Fire! 🎮 Main gaming tips mein madad kar sakta hoon.";
-
- if(q.includes("thank"))
- return "You're welcome! ❤️";
-
- return "Main LOST AI hoon! ❤️ Abhi mera basic offline chat mode active hai.";
+    if (window.Android) {
+        Android.startListening(lang);
+    } else {
+        reply("Voice feature Android app mein available hai.");
+    }
 }
 
 function send() {
- let input=document.getElementById("message");
- let q=input.value.trim();
 
- if(!q)return;
+    const input = document.getElementById("input");
+    const text = input.value.trim();
 
- add(q,"user");
- input.value="";
+    if (!text) return;
 
- setTimeout(()=>{
- add(getReply(q),"bot");
- },300);
+    input.value = "";
+
+    addMessage(text,"user");
+
+    processCommand(text.toLowerCase());
 }
 
-document.getElementById("message")
-.addEventListener("keydown",e=>{
- if(e.key==="Enter")send();
+function processCommand(text) {
+
+    if (
+        text.includes("whatsapp") &&
+        (text.includes("open") || text.includes("kholo"))
+    ) {
+        reply("Okay! WhatsApp khol rahi hoon. ❤️");
+        Android.openApp("whatsapp");
+    }
+
+    else if (
+        text.includes("youtube") &&
+        (text.includes("open") || text.includes("kholo"))
+    ) {
+        reply("Okay! YouTube khol rahi hoon.");
+        Android.openApp("youtube");
+    }
+
+    else if (
+        text.includes("rahul") ||
+        text.includes("call") ||
+        text.includes("phone karo")
+    ) {
+        reply("Contact select karo, main calling screen khol rahi hoon. ❤️");
+        Android.pickContact();
+    }
+
+    else if (
+        text.includes("song") ||
+        text.includes("music") ||
+        text.includes("gaana")
+    ) {
+        reply("Okay! Music app khol rahi hoon. 🎵");
+        Android.playMusic();
+    }
+
+    else if (
+        text.includes("time") ||
+        text.includes("samay")
+    ) {
+        reply("Abhi time hai " +
+            new Date().toLocaleTimeString());
+    }
+
+    else if (
+        text.includes("hello") ||
+        text.includes("hi") ||
+        text.includes("namaste")
+    ) {
+        reply("Hello! ❤️ Main LOST AI hoon. Tum kaise ho?");
+    }
+
+    else if (text === "ok" || text === "okay") {
+        reply("Okay! ❤️ Main sun rahi hoon.");
+    }
+
+    else if (text.includes("assamese")) {
+        lang = "as-IN";
+        document.getElementById("language").value = "as-IN";
+        reply("মই এতিয়া অসমীয়াত কথা পাতিম।");
+    }
+
+    else {
+        reply("Main tumhari baat samajhne ki koshish kar rahi hoon. Abhi mera offline assistant mode active hai. Real intelligent AI ke liye online AI backend connect karna baaki hai. ❤️");
+    }
+}
+
+window.onVoiceResult = function(text) {
+
+    document.getElementById("input").value = text;
+    send();
+
+};
+
+document.getElementById("input")
+.addEventListener("keydown",function(e) {
+
+    if (e.key === "Enter") send();
+
 });
+
+addMessage(
+    "Hello! ❤️ Main LOST AI hoon. Hindi, English aur Assamese mein baat karo!",
+    "bot"
+);
+
 </script>
 
 </body>
