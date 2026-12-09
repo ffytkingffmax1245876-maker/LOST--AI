@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LOST AI</title>
+<style>
+body {
+ background:#080d19;
+ color:white;
+ font-family:Arial;
+ margin:0;
+}
+header {
+ background:#111c30;
+ padding:20px;
+ text-align:center;
+ color:#00d9ff;
+}
+#chat {
+ padding:15px;
+ height:70vh;
+ overflow:auto;
+}
+.msg {
+ padding:13px;
+ margin:12px 0;
+ border-radius:15px;
+ max-width:85%;
+ white-space:pre-wrap;
+}
+.user {
+ background:#075b82;
+ margin-left:auto;
+}
+.bot {
+ background:#17243a;
+}
+footer {
+ display:flex;
+ padding:10px;
+ gap:5px;
+}
+input {
+ flex:1;
+ min-width:0;
+ padding:13px;
+ border-radius:20px;
+}
+button {
+ background:#00d9ff;
+ border:0;
+ padding:12px;
+ border-radius:20px;
+}
+</style>
+</head>
+<body>
+
+<header>
+<h2>🤖 LOST AI</h2>
+<p>Created by Manab Rabha ❤️</p>
+</header>
+
+<div id="chat">
+<div class="msg bot">
+Hello! ❤️
+Main LOST AI hoon.
+Hindi, English aur Assamese mein baat karo!
+</div>
+</div>
+
+<footer>
+<input id="message" placeholder="Message LOST AI...">
+<button onclick="send()">➤</button>
+</footer>
+
+<script>
+function add(text,type) {
+ let d=document.createElement("div");
+ d.className="msg "+type;
+ d.textContent=text;
+ document.getElementById("chat").appendChild(d);
+ document.getElementById("chat").scrollTop=999999;
+}
+
+function getReply(q) {
+ q=q.toLowerCase();
+
+ if(q.includes("hello") || q.includes("hi"))
+ return "Hello! ❤️ Main LOST AI hoon!";
+
+ if(q.includes("who made you") || q.includes("creator") || q.includes("kisne banaya"))
+ return "Mujhe Manab Rabha ne banaya hai! 👑❤️";
+
+ if(q.includes("your name") || q.includes("naam kya"))
+ return "Mera naam LOST AI hai! 🤖";
+
+ if(q.includes("how are you") || q.includes("kaise ho"))
+ return "Main bilkul ready hoon! 😍";
+
+ if(q.includes("assamese") || q.includes("অসমীয়া"))
+ return "নমস্কাৰ! মই LOST AI। আপোনাক কেনেকৈ সহায় কৰিব পাৰোঁ?";
+
+ if(q.includes("free fire"))
+ return "Free Fire! 🎮 Main gaming tips mein madad kar sakta hoon.";
+
+ if(q.includes("thank"))
+ return "You're welcome! ❤️";
+
+ return "Main LOST AI hoon! ❤️ Abhi mera basic offline chat mode active hai.";
+}
+
+function send() {
+ let input=document.getElementById("message");
+ let q=input.value.trim();
+
+ if(!q)return;
+
+ add(q,"user");
+ input.value="";
+
+ setTimeout(()=>{
+ add(getReply(q),"bot");
+ },300);
+}
+
+document.getElementById("message")
+.addEventListener("keydown",e=>{
+ if(e.key==="Enter")send();
+});
+</script>
+
+</body>
+</html>
