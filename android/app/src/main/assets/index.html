@@ -260,5 +260,94 @@ addMessage(
 
 </script>
 
+
+<script>
+// LOST_AI_CLOUD_CONNECTION
+const LOST_AI_API =
+  "https://YOUR-RENDER-SERVICE.onrender.com/chat";
+
+processCommand = async function(text) {
+    text = String(text || "").trim();
+    const q = text.toLowerCase();
+
+    if (!text) return;
+
+    if (q.includes("open whatsapp")) {
+        Android.openApp("whatsapp");
+        speak("Opening WhatsApp");
+        return;
+    }
+
+    if (q.includes("open youtube")) {
+        Android.openApp("youtube");
+        speak("Opening YouTube");
+        return;
+    }
+
+    if (q.includes("open chrome")) {
+        Android.openApp("chrome");
+        speak("Opening Chrome");
+        return;
+    }
+
+    if (q.includes("play music")) {
+        Android.playMusic();
+        speak("Opening music");
+        return;
+    }
+
+    if (q.includes("call ") || q.includes("contact")) {
+        speak("Please select the contact.");
+        Android.pickContact();
+        return;
+    }
+
+    if (q === "hi" || q === "hello" || q.includes("namaste")) {
+        speak("Hello! Main LOST AI hoon. Aapki kya madad kar sakti hoon?");
+        return;
+    }
+
+    if (q.includes("time")) {
+        const now = new Date().toLocaleTimeString();
+        speak("The time is " + now);
+        return;
+    }
+
+    try {
+        speak("Please wait.");
+
+        const response = await fetch(LOST_AI_API, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                message: text
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Server error");
+        }
+
+        const answer = data.reply || "No response received.";
+
+        const output = document.getElementById("response");
+        if (output) output.innerText = answer;
+
+        speak(answer);
+
+    } catch (error) {
+        const output = document.getElementById("response");
+        const message = "Online connection problem. Please try again.";
+        if (output) output.innerText = message;
+        speak(message);
+        console.error("LOST AI:", error);
+    }
+};
+</script>
+
 </body>
 </html>
