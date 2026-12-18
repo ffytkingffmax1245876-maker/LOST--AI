@@ -183,7 +183,10 @@ footer{text-align:center;color:#637da5;font-size:10px;padding:12px 0 20px;letter
 <div class="stats"><div class="stat"><span>AI STATUS</span><b id="aiStat">READY</b><i></i></div><div class="stat"><span>LANGUAGE</span><b id="langStat">Hindi</b><i></i></div><div class="stat"><span>VOICE</span><b id="voiceStat">READY</b><i></i></div><div class="stat"><span>MODE</span><b id="modeStat">ONLINE</b><i></i></div></div>
 </section>
 <aside class="right">
-<section class="panel chatbox"><h3>✦ LOST AI CHAT INTERFACE</h3><select id="language" class="language" onchange="changeLanguage()"><option value="hi-IN">Hindi</option><option value="en-US">English</option><option value="as-IN">Assamese</option></select><div class="messages" id="messages"><div class="msg bot">Namaste! Main LOST AI hoon. Hindi, English ya Assamese mein mujhse baat karo. ❤️</div></div><div id="typing" class="typing" hidden>LOST AI is thinking...</div><div class="entry"><input id="prompt" placeholder="Ask LOST AI anything..." autocomplete="off"><button class="btn mic" id="mic" onclick="listen()">🎙</button><button class="btn" onclick="sendMessage()">SEND ➤</button></div></section>
+<section class="panel chatbox"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+<h3>✦ LOST AI CHAT INTERFACE</h3>
+<button type="button" onclick="clearChat()" style="padding:7px 10px;border-radius:7px;border:1px solid #38d6ff;background:transparent;color:#38d6ff">CLEAR CHAT</button>
+</div><select id="language" class="language" onchange="changeLanguage()"><option value="hi-IN">Hindi</option><option value="en-US">English</option><option value="as-IN">Assamese</option></select><div class="messages" id="messages"><div class="msg bot">Namaste! Main LOST AI hoon. Hindi, English ya Assamese mein mujhse baat karo. ❤️</div></div><div id="typing" class="typing" hidden>LOST AI is thinking...</div><div class="entry"><input id="prompt" placeholder="Ask LOST AI anything..." autocomplete="off"><button class="btn mic" id="mic" onclick="listen()">🎙</button><button class="btn" onclick="sendMessage()">SEND ➤</button></div></section>
 <section class="panel"><h3>QUICK ACTIONS</h3><div class="tools"><button class="tool" onclick="quick('Tell me the current time')"><b>◷ TIME</b>Current time</button><button class="tool" onclick="quick('Tell me a fun fact')"><b>✧ FUN FACT</b>Learn something</button><button class="tool" onclick="quick('Help me plan my day')"><b>▦ PLAN</b>Plan my day</button><button class="tool" onclick="quick('Who are you?')"><b>◉ ABOUT</b>About LOST AI</button></div></section>
 <section class="panel"><h3>SYSTEM LOGS</h3><div class="log" id="logs"><div><em>[READY]</em> LOST AI interface loaded</div><div><em>[INFO]</em> Voice controls initialized</div><div><em>[INFO]</em> Secure AI connection available</div></div></section>
 </aside>
@@ -262,12 +265,108 @@ footer{text-align:center;color:#637da5;font-size:10px;padding:12px 0 20px;letter
 const API_BASE = 'https://lost-ai-1.onrender.com';
 const messages = document.getElementById('messages');
 let language = 'hi-IN';
+const chatHistory = [];
+const CHAT_STORAGE_KEY = 'lost_ai_chat_history_v1';
 function log(text){const el=document.getElementById('logs');const d=document.createElement('div');d.innerHTML='<em>[INFO]</em> '+safe(text);el.prepend(d);while(el.children.length>5)el.lastChild.remove()}
 function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function add(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;messages.appendChild(d);messages.scrollTop=messages.scrollHeight}
+function add(text,who){
+  const d=document.createElement('div');
+  d.className='msg '+who;
+  d.textContent=text;
+  messages.appendChild(d);
+  messages.scrollTop=messages.scrollHeight;
+}
+
+function saveChatHistory(){
+  try {
+    localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(chatHistory.slice(-12)));
+  } catch(e) {
+    log('Chat history could not be saved');
+  }
+}
+
+function restoreChatHistory(){
+  try {
+    const saved = JSON.parse(localStorage.getItem(CHAT_STORAGE_KEY) || '[]');
+    if (!Array.isArray(saved)) return;
+
+    for (const item of saved.slice(-12)) {
+      if (!item || !['user','model'].includes(item.role)) continue;
+      if (typeof item.text !== 'string') continue;
+      chatHistory.push({role:item.role, text:item.text.slice(0,2000)});
+    }
+
+    if (chatHistory.length) {
+      messages.innerHTML = '';
+      for (const item of chatHistory) {
+        add(item.text, item.role === 'user' ? 'user' : 'bot');
+      }
+      log('Previous chat restored');
+    }
+  } catch(e) {
+    log('Previous chat could not be restored');
+  }
+}
+
+function clearChat(){
+  chatHistory.length = 0;
+  try {
+    localStorage.removeItem(CHAT_STORAGE_KEY);
+  } catch(e) {}
+  messages.innerHTML = '';
+  add('Namaste! Main LOST AI hoon. Hindi, English ya Assamese mein mujhse baat karo.', 'bot');
+  log('Chat history cleared from this device');
+}
+restoreChatHistory();
 function changeLanguage(){language=document.getElementById('language').value;document.getElementById('langStat').textContent=language==='hi-IN'?'Hindi':language==='as-IN'?'Assamese':'English';log('Language changed')}
 function speak(text){try{if(window.Android&&typeof Android.speak==='function'){Android.speak(text,language);return}if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=language;speechSynthesis.speak(u)}}catch(e){log('Voice output unavailable')}}
-async function sendMessage(){const input=document.getElementById('prompt');const text=input.value.trim();if(!text)return;input.value='';add(text,'user');document.getElementById('aiStat').textContent='THINKING';document.getElementById('typing').hidden=false;try{const response=await fetch(API_BASE+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text})});const data=await response.json();if(!response.ok)throw new Error(data.error||'AI server error');add(data.reply,'bot');speak(data.reply);document.getElementById('modeStat').textContent='ONLINE';document.getElementById('connection').textContent='ONLINE';log('AI response received')}catch(e){add('Connection issue: '+e.message+'. Internet aur server status check karo.','bot');document.getElementById('modeStat').textContent='OFFLINE';log('Could not reach AI server')}finally{document.getElementById('typing').hidden=true;document.getElementById('aiStat').textContent='READY'}}
+async function sendMessage(){
+  const input=document.getElementById('prompt');
+  const text=input.value.trim();
+  if(!text)return;
+
+  input.value='';
+  add(text,'user');
+  document.getElementById('aiStat').textContent='THINKING';
+  document.getElementById('typing').hidden=false;
+
+  try {
+    const response=await fetch(API_BASE+'/chat',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        message:text,
+        history:chatHistory.slice(-12)
+      })
+    });
+
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||'AI server error');
+
+    add(data.reply,'bot');
+
+    chatHistory.push(
+      {role:'user',text:text},
+      {role:'model',text:data.reply}
+    );
+
+    if(chatHistory.length>12)chatHistory.splice(0,chatHistory.length-12);
+    saveChatHistory();
+
+    speak(data.reply);
+    document.getElementById('modeStat').textContent='ONLINE';
+    document.getElementById('connection').textContent='ONLINE';
+    log('AI response received');
+
+  } catch(e) {
+    add('Connection issue: '+e.message+'. Internet aur server status check karo.','bot');
+    document.getElementById('modeStat').textContent='OFFLINE';
+    log('Could not reach AI server');
+  } finally {
+    document.getElementById('typing').hidden=true;
+    document.getElementById('aiStat').textContent='READY';
+  }
+}
 function quick(text){document.getElementById('prompt').value=text;sendMessage()}
 function listen(){
 document.getElementById('hero').classList.add('listening');
