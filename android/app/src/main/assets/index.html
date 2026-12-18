@@ -111,6 +111,52 @@ footer{text-align:center;color:#637da5;font-size:10px;padding:12px 0 20px;letter
   .holo-ring.r2 {width:275px;height:275px}
 }
 
+
+/* LOST AI CREATOR STUDIO */
+#creatorStudio {
+  grid-column: 1 / -1;
+  margin: 12px 0;
+}
+.creator-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 9px;
+}
+.creator-input {
+  width: 100%;
+  box-sizing: border-box;
+  background: #081329;
+  color: white;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 12px;
+  margin: 7px 0;
+}
+.creator-result {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #081329;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 12px;
+  margin-top: 10px;
+  color: #d7eaff;
+  font-size: 13px;
+}
+.creator-action {
+  width: 100%;
+  margin-top: 9px;
+  min-height: 43px;
+  border-radius: 9px;
+  border: 0;
+  background: linear-gradient(120deg,#38d6ff,#7775ff);
+  color: #061126;
+  font-weight: bold;
+}
+@media(max-width:500px) {
+  .creator-grid {grid-template-columns:1fr}
+}
+
 </style>
 </head>
 <body>
@@ -141,6 +187,75 @@ footer{text-align:center;color:#637da5;font-size:10px;padding:12px 0 20px;letter
 <section class="panel"><h3>QUICK ACTIONS</h3><div class="tools"><button class="tool" onclick="quick('Tell me the current time')"><b>◷ TIME</b>Current time</button><button class="tool" onclick="quick('Tell me a fun fact')"><b>✧ FUN FACT</b>Learn something</button><button class="tool" onclick="quick('Help me plan my day')"><b>▦ PLAN</b>Plan my day</button><button class="tool" onclick="quick('Who are you?')"><b>◉ ABOUT</b>About LOST AI</button></div></section>
 <section class="panel"><h3>SYSTEM LOGS</h3><div class="log" id="logs"><div><em>[READY]</em> LOST AI interface loaded</div><div><em>[INFO]</em> Voice controls initialized</div><div><em>[INFO]</em> Secure AI connection available</div></div></section>
 </aside>
+
+<section class="panel" id="creatorStudio">
+  <h3>🎬 LOST AI CREATOR STUDIO</h3>
+  <p style="color:#a9cfff;font-size:12px">
+    AI YouTube SEO and Video Script Generator
+  </p>
+
+  <input id="creatorTopic" class="creator-input"
+    placeholder="Video topic: Free Fire gameplay">
+
+  <div class="creator-grid">
+    <select id="creatorLanguage" class="creator-input">
+      <option>Hindi</option>
+      <option>English</option>
+      <option>Assamese</option>
+    </select>
+    <select id="creatorType" class="creator-input">
+      <option>YouTube video</option>
+      <option>YouTube Shorts</option>
+      <option>Gaming video</option>
+    </select>
+  </div>
+
+  <button class="creator-action" id="creatorButton"
+    onclick="generateCreator()">✨ GENERATE CONTENT</button>
+
+  <div id="creatorStatus" class="log" style="margin-top:10px">
+    Ready to create!
+  </div>
+
+  <div id="creatorResults" hidden>
+    <div class="creator-result">
+      <b>VIDEO TITLE</b>
+      <div id="creatorTitle"></div>
+      <button class="tool" onclick="copyCreator('creatorTitle')">COPY TITLE</button>
+    </div>
+
+    <div class="creator-result">
+      <b>DESCRIPTION</b>
+      <div id="creatorDescription"></div>
+      <button class="tool" onclick="copyCreator('creatorDescription')">COPY DESCRIPTION</button>
+    </div>
+
+    <div class="creator-result">
+      <b>TAGS</b>
+      <div id="creatorTags"></div>
+      <button class="tool" onclick="copyCreator('creatorTags')">COPY TAGS</button>
+    </div>
+
+    <div class="creator-result">
+      <b>HASHTAGS</b>
+      <div id="creatorHashtags"></div>
+      <button class="tool" onclick="copyCreator('creatorHashtags')">COPY HASHTAGS</button>
+    </div>
+
+    <div class="creator-result">
+      <b>VIDEO SCRIPT</b>
+      <div id="creatorScript"></div>
+      <button class="tool" onclick="copyCreator('creatorScript')">COPY SCRIPT</button>
+    </div>
+
+    <div class="creator-result">
+      <b>THUMBNAIL IDEA</b>
+      <div id="creatorThumbnail"></div>
+      <button class="tool" onclick="copyCreator('creatorThumbnail')">COPY IDEA</button>
+    </div>
+  </div>
+</section>
+
 </main><footer>LOST AI • BUILT TO ASSIST • HINDI / ENGLISH / ASSAMESE</footer>
 <script>
 // Render backend URL. Keep this URL pointed at your deployed LOST AI server.
@@ -180,6 +295,75 @@ sendMessage()
 };
 document.getElementById('prompt').addEventListener('keydown',e=>{if(e.key==='Enter')sendMessage()});
 fetch(API_BASE+'/health').then(r=>r.json()).then(()=>{document.getElementById('connection').textContent='ONLINE';document.getElementById('modeStat').textContent='ONLINE';log('LOST AI server connected')}).catch(()=>{document.getElementById('connection').textContent='CHECK SERVER';document.getElementById('modeStat').textContent='OFFLINE'});
+
+async function generateCreator() {
+  const topic = document.getElementById('creatorTopic').value.trim();
+  const status = document.getElementById('creatorStatus');
+  const button = document.getElementById('creatorButton');
+
+  if (!topic) {
+    status.textContent = 'Please enter a video topic.';
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = 'LOST AI is creating your content...';
+
+  try {
+    const response = await fetch(API_BASE + '/creator/generate', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        topic: topic,
+        language: document.getElementById('creatorLanguage').value,
+        video_type: document.getElementById('creatorType').value
+      })
+    });
+
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Generation failed');
+
+    const c = data.creator;
+    const fields = {
+      creatorTitle: c.title,
+      creatorDescription: c.description,
+      creatorTags: c.tags,
+      creatorHashtags: c.hashtags,
+      creatorScript: c.script,
+      creatorThumbnail: c.thumbnail_idea
+    };
+
+    for (const [id, value] of Object.entries(fields)) {
+      document.getElementById(id).textContent =
+        Array.isArray(value) ? value.join(', ') : String(value || '');
+    }
+
+    document.getElementById('creatorResults').hidden = false;
+    status.textContent = 'Content generated successfully!';
+  } catch (e) {
+    status.textContent = 'Error: ' + e.message;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function copyCreator(id) {
+  const value = document.getElementById(id).textContent;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(value)
+      .then(() => {
+        document.getElementById('creatorStatus').textContent = 'Copied!';
+      })
+      .catch(() => {
+        document.getElementById('creatorStatus').textContent =
+          'Copy unavailable on this device.';
+      });
+  } else {
+    document.getElementById('creatorStatus').textContent =
+      'Clipboard unavailable.';
+  }
+}
+
 </script>
 </body>
 </html>

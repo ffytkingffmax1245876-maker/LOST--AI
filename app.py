@@ -8,6 +8,8 @@ from dotenv import load_dotenv
 
 load_dotenv()
 app = Flask(__name__)
+from creator_routes import creator_bp
+app.register_blueprint(creator_bp)
 MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 INDEX = Path(__file__).parent / "android/app/src/main/assets/index.html"
 
