@@ -26,7 +26,11 @@ def home():
 
 @app.route("/health", methods=["GET"])
 def health():
-    return jsonify({"status": "online", "app": "LOST AI"})
+    return jsonify({
+        "status": "online",
+        "app": "LOST AI",
+        "gemini_configured": bool(os.getenv("GEMINI_API_KEY"))
+    })
 
 @app.route("/chat", methods=["OPTIONS"])
 def chat_options():
