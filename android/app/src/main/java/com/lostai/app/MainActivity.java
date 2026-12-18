@@ -13,7 +13,6 @@ import android.webkit.WebViewClient;
 import android.webkit.WebSettings;
 import android.webkit.JavascriptInterface;
 import android.Manifest;
-import android.content.pm.PackageManager;
 import android.content.ContentUris;
 import android.database.Cursor;
 import android.provider.ContactsContract;
@@ -54,37 +53,59 @@ public class MainActivity extends Activity {
 
         tts = new TextToSpeech(this, status -> {
             if (status == TextToSpeech.SUCCESS) {
-                tts.setLanguage(new Locale("hi", "IN"));
-
-                for (Voice voice : tts.getVoices()) {
-                    String name = voice.getName().toLowerCase();
-
-                    if (name.contains("female") ||
-                        name.contains("woman")) {
-                        tts.setVoice(voice);
-                        break;
-                    }
-                }
+                selectVoice("hi-IN");
             }
         });
+    }
+
+    private void selectVoice(String language) {
+        if (tts == null) return;
+
+        Locale locale;
+        if (language.startsWith("as")) {
+            locale = new Locale("as", "IN");
+        } else if (language.startsWith("en")) {
+            locale = new Locale("en", "IN");
+        } else {
+            locale = new Locale("hi", "IN");
+        }
+
+        int result = tts.setLanguage(locale);
+        if (result == TextToSpeech.LANG_MISSING_DATA ||
+            result == TextToSpeech.LANG_NOT_SUPPORTED) {
+            return;
+        }
+
+        Voice selected = null;
+        for (Voice voice : tts.getVoices()) {
+            if (!voice.getLocale().getLanguage().equals(locale.getLanguage())) {
+                continue;
+            }
+
+            String name = voice.getName().toLowerCase(Locale.ROOT);
+            if (name.contains("female") || name.contains("woman")) {
+                selected = voice;
+                break;
+            }
+            if (selected == null && !voice.isNetworkConnectionRequired()) {
+                selected = voice;
+            }
+        }
+
+        if (selected != null) {
+            tts.setVoice(selected);
+        }
+
+        tts.setSpeechRate(0.90f);
+        tts.setPitch(1.08f);
     }
 
     @JavascriptInterface
     public void speak(String text, String language) {
         runOnUiThread(() -> {
-            if (tts == null) return;
+            if (tts == null || text == null || text.trim().isEmpty()) return;
 
-            Locale locale;
-
-            if (language.startsWith("as")) {
-                locale = new Locale("as", "IN");
-            } else if (language.startsWith("en")) {
-                locale = Locale.ENGLISH;
-            } else {
-                locale = new Locale("hi", "IN");
-            }
-
-            tts.setLanguage(locale);
+            selectVoice(language);
 
             tts.speak(
                 text,
