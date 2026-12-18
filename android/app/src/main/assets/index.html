@@ -358,6 +358,7 @@ async function initCloudMemory(){
     const result=await supabaseClient
       .from('chat_memory')
       .select('role,content,created_at')
+      .eq('user_id',cloudUserId)
       .order('created_at',{ascending:false})
       .limit(12);
 
