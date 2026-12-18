@@ -18,13 +18,122 @@ main{max-width:1200px;margin:auto;padding:16px;display:grid;grid-template-column
 .right{display:flex;flex-direction:column;gap:12px;min-height:0}.panel{padding:14px}.panel h3{font-size:11px;letter-spacing:1.5px;color:#a9cfff;margin:0 0 12px}.chatbox{height:390px;display:flex;flex-direction:column}.messages{overflow-y:auto;flex:1;padding-right:3px}.msg{max-width:94%;padding:11px 12px;border-radius:13px;margin:8px 0;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.bot{background:rgba(34,66,122,.55);border:1px solid rgba(91,157,255,.2)}.user{margin-left:auto;background:linear-gradient(120deg,#155a85,#3e3b9c);border:1px solid rgba(106,203,255,.25)}.typing{color:#92b9e8;font-size:12px;padding:7px}.entry{display:flex;gap:6px;margin-top:10px}.entry input{min-width:0;flex:1;background:#081329;border:1px solid var(--line);border-radius:10px;color:white;padding:12px;font-size:13px;outline:none}.btn{border:0;border-radius:10px;background:linear-gradient(120deg,#38d6ff,#7775ff);color:#061126;font-weight:800;padding:0 13px;min-height:42px}.mic{width:44px;font-size:18px}.tools{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.tool{padding:10px;border:1px solid var(--line);border-radius:10px;background:rgba(13,28,55,.7);color:#d7eaff;font-size:11px;text-align:left}.tool b{display:block;color:var(--cyan);font-size:13px;margin-bottom:4px}.log{font-size:10px;line-height:1.8;color:#91a9cc}.log em{color:#6fe4c1;font-style:normal}.language{width:100%;background:#09152b;color:#e8f5ff;border:1px solid var(--line);padding:10px;border-radius:9px;margin-bottom:8px}
 footer{text-align:center;color:#637da5;font-size:10px;padding:12px 0 20px;letter-spacing:1px}
 @media(max-width:800px){main{grid-template-columns:1fr;padding:10px}.hero{min-height:320px}.right{display:grid;grid-template-columns:1fr}.chatbox{height:360px}.stats{grid-template-columns:repeat(2,1fr)}header{height:60px}.status{font-size:10px}}
+
+/* HEY LOST HOLOGRAM UPDATE */
+.hero {
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 50% 65%,rgba(0,210,255,.25),transparent 55%),
+    linear-gradient(145deg,#091b38,#030714);
+}
+.hero:before {
+  border:1px solid rgba(0,220,255,.55);
+  box-shadow:0 0 25px #00bfff,inset 0 0 30px #007bff;
+}
+.hero:after {
+  border:1px dashed rgba(100,190,255,.65);
+}
+.orb {
+  animation:orbPulse 3s ease-in-out infinite;
+  background:
+    radial-gradient(ellipse at 35% 25%,#ffffff 0%,#8cf4ff 9%,
+    #378fff 30%,#202c86 58%,#07112e 80%);
+}
+.orb:before {
+  content:"✧";
+  animation:starGlow 2s ease-in-out infinite alternate;
+}
+.core h2 {
+  animation:textGlow 2s ease-in-out infinite alternate;
+}
+@keyframes orbPulse {
+  0%,100% {transform:scale(1);filter:brightness(1)}
+  50% {transform:scale(1.07);filter:brightness(1.4)}
+}
+@keyframes starGlow {
+  from {opacity:.55;transform:scale(.8)}
+  to {opacity:1;transform:scale(1.12)}
+}
+@keyframes textGlow {
+  from {text-shadow:0 0 10px #43cfff}
+  to {text-shadow:0 0 30px #00cfff,0 0 55px #326bff}
+}
+.hero.listening .orb {
+  box-shadow:0 0 35px #00eaff,0 0 100px #147bff;
+  animation:orbPulse .7s infinite;
+}
+.hero.listening .platform {
+  box-shadow:0 0 35px #00efff,0 0 80px #287dff;
+}
+.holo-ring {
+  position:absolute;
+  width:260px;height:260px;
+  border:2px solid transparent;
+  border-top-color:#42dcff;
+  border-bottom-color:#527cff;
+  border-radius:50%;
+  animation:rotate 5s linear infinite;
+  box-shadow:0 0 15px #168fff;
+  pointer-events:none;
+}
+.holo-ring.r2 {
+  width:310px;height:310px;
+  border-style:dashed;
+  animation-direction:reverse;
+  animation-duration:13s;
+  opacity:.55;
+}
+.wave {
+  display:flex;align-items:center;justify-content:center;
+  gap:4px;height:30px;margin-top:8px;
+}
+.wave i {
+  width:3px;height:5px;border-radius:5px;
+  background:#42dcff;box-shadow:0 0 8px #42dcff;
+  animation:wave 1s ease-in-out infinite alternate;
+}
+.wave i:nth-child(2n){animation-delay:.2s}
+.wave i:nth-child(3n){animation-delay:.4s}
+@keyframes wave {
+  to {height:25px}
+}
+.wake-button {
+  margin-top:14px;padding:11px 22px;
+  border:1px solid #42dcff;border-radius:30px;
+  color:#eafaff;background:rgba(0,100,200,.2);
+  box-shadow:0 0 18px rgba(0,200,255,.35);
+  font-weight:bold;letter-spacing:2px;
+}
+.wake-button:active {background:#087eae}
+.hero.listening .wave i {animation-duration:.3s}
+@media(max-width:800px) {
+  .holo-ring {width:230px;height:230px}
+  .holo-ring.r2 {width:275px;height:275px}
+}
+
 </style>
 </head>
 <body>
 <header><div class="brand">LOST AI<small>YOUR PERSONAL AI ASSISTANT</small></div><div class="status"><span class="dot"></span><span id="connection">CONNECTING</span></div></header>
 <main>
 <section class="left">
-<div class="hero"><div class="core"><div class="orb"></div><h2>LOST AI</h2><p>ALWAYS READY TO HELP</p></div><div class="platform"></div></div>
+
+<div class="hero" id="hero">
+  <div class="holo-ring"></div>
+  <div class="holo-ring r2"></div>
+  <div class="core">
+    <div class="orb"></div>
+    <h2>LOST AI</h2>
+    <p id="heroStatus">ALWAYS READY TO HELP</p>
+    <div class="wave" id="wave">
+      <i></i><i></i><i></i><i></i><i></i>
+      <i></i><i></i><i></i><i></i><i></i>
+    </div>
+    <button class="wake-button" onclick="listen()">🎙 HEY LOST</button>
+  </div>
+  <div class="platform"></div>
+</div>
+
 <div class="stats"><div class="stat"><span>AI STATUS</span><b id="aiStat">READY</b><i></i></div><div class="stat"><span>LANGUAGE</span><b id="langStat">Hindi</b><i></i></div><div class="stat"><span>VOICE</span><b id="voiceStat">READY</b><i></i></div><div class="stat"><span>MODE</span><b id="modeStat">ONLINE</b><i></i></div></div>
 </section>
 <aside class="right">
@@ -45,8 +154,30 @@ function changeLanguage(){language=document.getElementById('language').value;doc
 function speak(text){try{if(window.Android&&typeof Android.speak==='function'){Android.speak(text,language);return}if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=language;speechSynthesis.speak(u)}}catch(e){log('Voice output unavailable')}}
 async function sendMessage(){const input=document.getElementById('prompt');const text=input.value.trim();if(!text)return;input.value='';add(text,'user');document.getElementById('aiStat').textContent='THINKING';document.getElementById('typing').hidden=false;try{const response=await fetch(API_BASE+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text})});const data=await response.json();if(!response.ok)throw new Error(data.error||'AI server error');add(data.reply,'bot');speak(data.reply);document.getElementById('modeStat').textContent='ONLINE';document.getElementById('connection').textContent='ONLINE';log('AI response received')}catch(e){add('Connection issue: '+e.message+'. Internet aur server status check karo.','bot');document.getElementById('modeStat').textContent='OFFLINE';log('Could not reach AI server')}finally{document.getElementById('typing').hidden=true;document.getElementById('aiStat').textContent='READY'}}
 function quick(text){document.getElementById('prompt').value=text;sendMessage()}
-function listen(){if(window.Android&&typeof Android.startListening==='function'){Android.startListening(language);return}const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){add('Is browser mein speech recognition available nahi hai. Text type karke bhejo.','bot');return}const rec=new SR();rec.lang=language;rec.onstart=()=>{document.getElementById('voiceStat').textContent='LISTENING';log('Listening started')};rec.onresult=e=>{document.getElementById('prompt').value=e.results[0][0].transcript;sendMessage()};rec.onerror=()=>log('Voice input unavailable');rec.onend=()=>document.getElementById('voiceStat').textContent='READY';rec.start()}
-window.onVoiceResult=function(text){document.getElementById('prompt').value=text;sendMessage()};
+function listen(){
+document.getElementById('hero').classList.add('listening');
+document.getElementById('heroStatus').textContent='LISTENING...';
+document.getElementById('voiceStat').textContent='LISTENING';
+log('HEY LOST listening activated');
+if(window.Android&&typeof Android.startListening==='function'){
+Android.startListening(language);return}const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){add('Is browser mein speech recognition available nahi hai. Text type karke bhejo.','bot');return}const rec=new SR();rec.lang=language;rec.onstart=()=>{document.getElementById('voiceStat').textContent='LISTENING';log('Listening started')};rec.onresult=e=>{document.getElementById('prompt').value=e.results[0][0].transcript;sendMessage()};rec.onerror=()=>{
+document.getElementById('hero').classList.remove('listening');
+document.getElementById('heroStatus').textContent='ALWAYS READY TO HELP';
+document.getElementById('voiceStat').textContent='READY';
+log('Voice input unavailable')
+};
+rec.onend=()=>{
+document.getElementById('hero').classList.remove('listening');
+document.getElementById('heroStatus').textContent='ALWAYS READY TO HELP';
+document.getElementById('voiceStat').textContent='READY'
+};rec.start()}
+window.onVoiceResult=function(text){
+document.getElementById('hero').classList.remove('listening');
+document.getElementById('heroStatus').textContent='ALWAYS READY TO HELP';
+document.getElementById('voiceStat').textContent='READY';
+document.getElementById('prompt').value=text;
+sendMessage()
+};
 document.getElementById('prompt').addEventListener('keydown',e=>{if(e.key==='Enter')sendMessage()});
 fetch(API_BASE+'/health').then(r=>r.json()).then(()=>{document.getElementById('connection').textContent='ONLINE';document.getElementById('modeStat').textContent='ONLINE';log('LOST AI server connected')}).catch(()=>{document.getElementById('connection').textContent='CHECK SERVER';document.getElementById('modeStat').textContent='OFFLINE'});
 </script>
