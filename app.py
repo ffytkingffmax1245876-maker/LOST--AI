@@ -34,6 +34,15 @@ def health():
         "gemini_configured": bool(os.getenv("GEMINI_API_KEY"))
     })
 
+@app.route("/supabase-config", methods=["GET"])
+def supabase_config():
+    key = os.getenv("SUPABASE_ANON_KEY", "")
+    url = os.getenv("SUPABASE_URL", "")
+    if not url or not key.startswith("sb_publishable_"):
+        return jsonify({"error": "Supabase public configuration missing"}), 503
+    return jsonify({"url": url, "key": key})
+
+
 @app.route("/chat", methods=["OPTIONS"])
 def chat_options():
     return "", 204

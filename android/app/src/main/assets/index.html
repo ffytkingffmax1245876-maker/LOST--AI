@@ -315,9 +315,98 @@ function clearChat(){
   } catch(e) {}
   messages.innerHTML = '';
   add('Namaste! Main LOST AI hoon. Hindi, English ya Assamese mein mujhse baat karo.', 'bot');
-  log('Chat history cleared from this device');
+  clearCloudHistory().catch(e=>log('Cloud clear failed; check connection'));
+  log('Local chat history cleared');
 }
 restoreChatHistory();
+
+// ===== SUPABASE CLOUD CHAT MEMORY =====
+let supabaseClient = null;
+let cloudUserId = null;
+
+function loadSupabaseSDK(){
+  return new Promise((resolve,reject)=>{
+    if(window.supabase){resolve();return}
+    const script=document.createElement('script');
+    script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+    script.onload=resolve;
+    script.onerror=()=>reject(new Error('Supabase SDK load failed'));
+    document.head.appendChild(script);
+  });
+}
+
+async function initCloudMemory(){
+  try {
+    const response=await fetch(API_BASE+'/supabase-config');
+    if(!response.ok) throw new Error('Supabase configuration unavailable');
+    const config=await response.json();
+
+    await loadSupabaseSDK();
+    supabaseClient=window.supabase.createClient(config.url,config.key);
+
+    let {data:{session},error}=await supabaseClient.auth.getSession();
+    if(error) throw error;
+
+    if(!session){
+      const result=await supabaseClient.auth.signInAnonymously();
+      if(result.error) throw result.error;
+      session=result.data.session;
+    }
+
+    cloudUserId=session.user.id;
+
+    const result=await supabaseClient
+      .from('chat_memory')
+      .select('role,content,created_at')
+      .order('created_at',{ascending:false})
+      .limit(12);
+
+    if(result.error) throw result.error;
+
+    if(result.data && result.data.length){
+      chatHistory.length=0;
+      messages.innerHTML='';
+      result.data.reverse().forEach(item=>{
+        if(!['user','model'].includes(item.role)) return;
+        const entry={role:item.role,text:String(item.content).slice(0,2000)};
+        chatHistory.push(entry);
+        add(entry.text,entry.role==='user'?'user':'bot');
+      });
+      saveChatHistory();
+      log('Cloud chat history restored');
+    } else {
+      log('Cloud memory ready');
+    }
+  } catch(e) {
+    log('Cloud memory unavailable; local history remains active');
+    console.warn('Cloud memory:',e);
+  }
+}
+
+async function saveCloudMessage(role,content){
+  if(!supabaseClient || !cloudUserId) return;
+  const {error}=await supabaseClient.from('chat_memory').insert({
+    user_id:cloudUserId,
+    role:role,
+    content:String(content).slice(0,2000)
+  });
+  if(error) throw error;
+}
+
+async function clearCloudHistory(){
+  await cloudReady;
+  if(!supabaseClient || !cloudUserId) return;
+  const {error}=await supabaseClient
+    .from('chat_memory')
+    .delete()
+    .eq('user_id',cloudUserId);
+  if(error) throw error;
+  log('Cloud chat history cleared');
+}
+
+let cloudReady=initCloudMemory();
+// ===== END SUPABASE CLOUD CHAT MEMORY =====
+
 function changeLanguage(){language=document.getElementById('language').value;document.getElementById('langStat').textContent=language==='hi-IN'?'Hindi':language==='as-IN'?'Assamese':'English';log('Language changed')}
 function speak(text){try{if(window.Android&&typeof Android.speak==='function'){Android.speak(text,language);return}if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=language;speechSynthesis.speak(u)}}catch(e){log('Voice output unavailable')}}
 async function sendMessage(){
@@ -325,6 +414,7 @@ async function sendMessage(){
   const text=input.value.trim();
   if(!text)return;
 
+  await cloudReady;
   input.value='';
   add(text,'user');
   document.getElementById('aiStat').textContent='THINKING';
@@ -352,6 +442,14 @@ async function sendMessage(){
 
     if(chatHistory.length>12)chatHistory.splice(0,chatHistory.length-12);
     saveChatHistory();
+
+    try {
+      await saveCloudMessage('user',text);
+      await saveCloudMessage('model',data.reply);
+    } catch(cloudError) {
+      log('Cloud save failed; local history is محفوظ');
+      console.warn(cloudError);
+    }
 
     speak(data.reply);
     document.getElementById('modeStat').textContent='ONLINE';
