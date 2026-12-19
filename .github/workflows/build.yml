@@ -38,8 +38,12 @@ jobs:
           cd android
           gradle --no-daemon assembleDebug
 
+      - name: Rename APK
+        run: |
+          mv android/app/build/outputs/apk/debug/app-debug.apk android/app/build/outputs/apk/debug/Lost-Dream.apk
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: LOST-AI-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: Lost-Dream-APK
+          path: android/app/build/outputs/apk/debug/Lost-Dream.apk
