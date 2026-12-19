@@ -11,7 +11,7 @@
 
     <application
         android:theme="@style/AppTheme"
-        android:label="LOST AI"
+        android:label="Lost Dream"
         android:usesCleartextTraffic="true">
 
         <activity

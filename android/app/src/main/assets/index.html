@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#070b18">
-<title>LOST AI</title>
+<title>Lost Dream</title>
 <style>
 :root{--bg:#070b18;--panel:rgba(12,22,43,.82);--line:rgba(76,185,255,.25);--cyan:#42dcff;--blue:#527cff;--purple:#b16cff;--muted:#91a7c9}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 35%,#102b59 0,#090f25 38%,#050812 78%);color:#edf6ff;font-family:Arial,Helvetica,sans-serif;min-height:100vh;overflow-x:hidden}
@@ -112,7 +112,7 @@ footer{text-align:center;color:#637da5;font-size:10px;padding:12px 0 20px;letter
 }
 
 
-/* LOST AI CREATOR STUDIO */
+/* Lost Dream CREATOR STUDIO */
 #creatorStudio {
   grid-column: 1 / -1;
   margin: 12px 0;
@@ -160,7 +160,7 @@ footer{text-align:center;color:#637da5;font-size:10px;padding:12px 0 20px;letter
 </style>
 </head>
 <body>
-<header><div class="brand">LOST AI<small>YOUR PERSONAL AI ASSISTANT</small></div><div class="status"><span class="dot"></span><span id="connection">CONNECTING</span></div></header>
+<header><div class="brand">Lost Dream<small>YOUR PERSONAL AI ASSISTANT</small></div><div class="status"><span class="dot"></span><span id="connection">CONNECTING</span></div></header>
 <main>
 <section class="left">
 
@@ -169,7 +169,7 @@ footer{text-align:center;color:#637da5;font-size:10px;padding:12px 0 20px;letter
   <div class="holo-ring r2"></div>
   <div class="core">
     <div class="orb"></div>
-    <h2>LOST AI</h2>
+    <h2>Lost Dream</h2>
     <p id="heroStatus">ALWAYS READY TO HELP</p>
     <div class="wave" id="wave">
       <i></i><i></i><i></i><i></i><i></i>
@@ -184,15 +184,15 @@ footer{text-align:center;color:#637da5;font-size:10px;padding:12px 0 20px;letter
 </section>
 <aside class="right">
 <section class="panel chatbox"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-<h3>✦ LOST AI CHAT INTERFACE</h3>
+<h3>✦ Lost Dream CHAT INTERFACE</h3>
 <button type="button" onclick="clearChat()" style="padding:7px 10px;border-radius:7px;border:1px solid #38d6ff;background:transparent;color:#38d6ff">CLEAR CHAT</button>
-</div><select id="language" class="language" onchange="changeLanguage()"><option value="hi-IN">Hindi</option><option value="en-US">English</option><option value="as-IN">Assamese</option></select><div class="messages" id="messages"><div class="msg bot">Namaste! Main LOST AI hoon. Hindi, English ya Assamese mein mujhse baat karo. ❤️</div></div><div id="typing" class="typing" hidden>LOST AI is thinking...</div><div class="entry"><input id="prompt" placeholder="Ask LOST AI anything..." autocomplete="off"><button class="btn mic" id="mic" onclick="listen()">🎙</button><button class="btn" onclick="sendMessage()">SEND ➤</button></div></section>
-<section class="panel"><h3>QUICK ACTIONS</h3><div class="tools"><button class="tool" onclick="quick('Tell me the current time')"><b>◷ TIME</b>Current time</button><button class="tool" onclick="quick('Tell me a fun fact')"><b>✧ FUN FACT</b>Learn something</button><button class="tool" onclick="quick('Help me plan my day')"><b>▦ PLAN</b>Plan my day</button><button class="tool" onclick="quick('Who are you?')"><b>◉ ABOUT</b>About LOST AI</button></div></section>
-<section class="panel"><h3>SYSTEM LOGS</h3><div class="log" id="logs"><div><em>[READY]</em> LOST AI interface loaded</div><div><em>[INFO]</em> Voice controls initialized</div><div><em>[INFO]</em> Secure AI connection available</div></div></section>
+</div><select id="language" class="language" onchange="changeLanguage()"><option value="hi-IN">Hindi</option><option value="en-US">English</option><option value="as-IN">Assamese</option></select><div class="messages" id="messages"><div class="msg bot">Namaste! Main Lost Dream hoon. Hindi, English ya Assamese mein mujhse baat karo. ❤️</div></div><div id="typing" class="typing" hidden>Lost Dream is thinking...</div><div class="entry"><input id="prompt" placeholder="Ask Lost Dream anything..." autocomplete="off"><button class="btn mic" id="mic" onclick="listen()">🎙</button><button class="btn" onclick="sendMessage()">SEND ➤</button></div></section>
+<section class="panel"><h3>QUICK ACTIONS</h3><div class="tools"><button class="tool" onclick="quick('Tell me the current time')"><b>◷ TIME</b>Current time</button><button class="tool" onclick="quick('Tell me a fun fact')"><b>✧ FUN FACT</b>Learn something</button><button class="tool" onclick="quick('Help me plan my day')"><b>▦ PLAN</b>Plan my day</button><button class="tool" onclick="quick('Who are you?')"><b>◉ ABOUT</b>About Lost Dream</button></div></section>
+<section class="panel"><h3>SYSTEM LOGS</h3><div class="log" id="logs"><div><em>[READY]</em> Lost Dream interface loaded</div><div><em>[INFO]</em> Voice controls initialized</div><div><em>[INFO]</em> Secure AI connection available</div></div></section>
 </aside>
 
 <section class="panel" id="creatorStudio">
-  <h3>🎬 LOST AI CREATOR STUDIO</h3>
+  <h3>🎬 Lost Dream CREATOR STUDIO</h3>
   <p style="color:#a9cfff;font-size:12px">
     AI YouTube SEO and Video Script Generator
   </p>
@@ -259,9 +259,9 @@ footer{text-align:center;color:#637da5;font-size:10px;padding:12px 0 20px;letter
   </div>
 </section>
 
-</main><footer>LOST AI • BUILT TO ASSIST • HINDI / ENGLISH / ASSAMESE</footer>
+</main><footer>Lost Dream • BUILT TO ASSIST • HINDI / ENGLISH / ASSAMESE</footer>
 <script>
-// Render backend URL. Keep this URL pointed at your deployed LOST AI server.
+// Render backend URL. Keep this URL pointed at your deployed Lost Dream server.
 const API_BASE = 'https://lost-ai-1.onrender.com';
 const messages = document.getElementById('messages');
 let language = 'hi-IN';
@@ -314,7 +314,7 @@ function clearChat(){
     localStorage.removeItem(CHAT_STORAGE_KEY);
   } catch(e) {}
   messages.innerHTML = '';
-  add('Namaste! Main LOST AI hoon. Hindi, English ya Assamese mein mujhse baat karo.', 'bot');
+  add('Namaste! Main Lost Dream hoon. Hindi, English ya Assamese mein mujhse baat karo.', 'bot');
   clearCloudHistory().catch(e=>log('Cloud clear failed; check connection'));
   log('Local chat history cleared');
 }
@@ -492,7 +492,7 @@ document.getElementById('prompt').value=text;
 sendMessage()
 };
 document.getElementById('prompt').addEventListener('keydown',e=>{if(e.key==='Enter')sendMessage()});
-fetch(API_BASE+'/health').then(r=>r.json()).then(()=>{document.getElementById('connection').textContent='ONLINE';document.getElementById('modeStat').textContent='ONLINE';log('LOST AI server connected')}).catch(()=>{document.getElementById('connection').textContent='CHECK SERVER';document.getElementById('modeStat').textContent='OFFLINE'});
+fetch(API_BASE+'/health').then(r=>r.json()).then(()=>{document.getElementById('connection').textContent='ONLINE';document.getElementById('modeStat').textContent='ONLINE';log('Lost Dream server connected')}).catch(()=>{document.getElementById('connection').textContent='CHECK SERVER';document.getElementById('modeStat').textContent='OFFLINE'});
 
 async function generateCreator() {
   const topic = document.getElementById('creatorTopic').value.trim();
@@ -505,7 +505,7 @@ async function generateCreator() {
   }
 
   button.disabled = true;
-  status.textContent = 'LOST AI is creating your content...';
+  status.textContent = 'Lost Dream is creating your content...';
 
   try {
     const response = await fetch(API_BASE + '/creator/generate', {
